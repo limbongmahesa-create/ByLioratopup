@@ -1,0 +1,443 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ByLioraTopup</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #0b0b16;
+      color: white;
+    }
+    header {
+      padding: 22px 18px;
+      background: #151326;
+      border-bottom: 1px solid #30244d;
+    }
+    header h1 { margin: 0; color: #a78bfa; }
+    header p { color: #aaa; margin-bottom: 0; }
+    main { max-width: 700px; margin: auto; padding: 18px; }
+    h2 { font-size: 19px; }
+    .games {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+    .game {
+      background: #19172b;
+      border: 1px solid #393052;
+      padding: 15px 5px;
+      text-align: center;
+      border-radius: 12px;
+      cursor: pointer;
+      color: white;
+    }
+    .game.active { border-color: #a78bfa; background: #292044; }
+    .products { display: grid; gap: 10px; }
+    .product {
+      background: #19172b;
+      border: 1px solid #393052;
+      border-radius: 12px;
+      padding: 15px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .product button {
+      background: #8b5cf6;
+      color: white;
+      border: 0;
+      padding: 10px 14px;
+      border-radius: 8px;
+    }
+    .price { color: #c4b5fd; font-weight: bold; }
+    footer { text-align: center; padding: 25px; color: #888; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Top up By.Lioraa</h1>
+    <p>Top up game cepat, mudah, dan aman.</p>
+  </header>
+
+  <main>
+    <h2>Pilih Game</h2>
+    <div class="games">
+      <button class="game active" onclick="selectGame('ff', this)">🔥<br>Free Fire</button>
+      <button class="game active" onclick="selectGame('ml', this)">⚔️<br>Mobile Legends</button>
+      <button class="game active" onclick="selectGame('pubg', this)">🎯<br>PUBG Mobile</button>
+    </div>
+
+<h2>Data Akun Game</h2>
+
+<div id="accountForm">
+  <label for="playerId">Player ID / User ID</label>
+  <input
+    type="text"
+    id="playerId"
+    placeholder="Masukkan Player ID"
+    style="width:100%;padding:14px;margin:8px 0;background:#19172b;color:white;border:1px solid #393052;border-radius:8px;"
+  >
+
+    >
+
+  <label for="customerWhatsapp">Nomor WhatsApp</label>
+  <input
+    type="tel"
+    id="customerWhatsapp"
+    placeholder="Contoh: 081234567890"
+    style="width:100%;padding:14px;margin:8px 0;background:#19172b;color:white;border:1px solid #393052;border-radius:8px;"
+  >
+
+  <label for="paymentMethod">Metode Pembayaran</label>
+<select
+  id="paymentMethod"
+  style="width:100%;padding:14px;margin:8px 0;background:#19172b;color:white;border:1px solid #393052;border-radius:8px;"
+>
+  <option value="">Pilih Pembayaran</option>
+  <option value="qris">QRIS</option>
+  <option value="bank_transfer">Transfer Bank</option>
+</select>
+
+  <div id="zoneGroup" style="display:none;">
+    <label for="zoneId">Zone ID (Mobile Legends)</label>
+    <input
+      type="text"
+      id="zoneId"
+      placeholder="Masukkan Zone ID"
+      style="width:100%;padding:14px;margin:8px 0;background:#19172b;color:white;border:1px solid #393052;border-radius:8px;"
+    >
+  </>
+
+  <button
+    type="button"
+    onclick="checkAccount()"
+    style="width:100%;padding:13px;background:#8b5cf6;color:white;border:0;border-radius:8px;margin-top:10px;"
+  >
+    Cek Nama Akun
+  </button>
+
+  <p id="accountResult" style="color:#c4b5fd;"></p>
+</div>
+    
+    <h2>Daftar Produk</h2>
+    <div id="products" class="products">
+      <p>Produk akan ditampilkan di sini.</p>
+    </div>
+  <div id="checkout" style="display:none;background:#19172b;padding:18px;border:1px solid #393052;border-radius:12px;margin-top:20px;">
+  <h2>Detail Pesanan</h2>
+  <div id="checkoutDetails"></div>
+  </div>
+  </main>
+
+  <footer>© 2026 GAME TOP UP</footer>
+
+<script 
+src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  
+  <script>
+const SUPABASE_URL = 'https://trzqxafpeyongyxksybx.supabase.co';
+const SUPABASE_ANON_KEY = 'sb_publishable_WFarjArbROs07txhsiHtpw_srbRLfyU';
+let supabaseClient = null;
+
+if (window.supabase && window.supabase.createClient) {
+  supabaseClient = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_ANON_KEY
+  );
+  console.log('Supabase berhasil dimuat');
+} else {
+  console.error('Library Supabase belum dimuat');
+}
+  console.log('Supabase berhasil dimuat');  
+   const demoProducts = {
+      ff: [
+        { name: '5 Diamonds', price: 810 },
+        { name: '12 Diamonds', price: 1770 },
+        { name: '50 Diamonds', price: 7300 },
+        { name: '70 Diamonds', price: 8900 },
+        { name: '140 Diamonds', price: 18000 },
+        { name: '355 Diamonds', price: 44800 },
+        { name: '720 Diamonds', price: 98700 }
+      ],
+      ml: [
+        { name: '5 Diamonds', price: 1720 },
+        { name: '12 Diamonds', price: 4000 },
+        { name: '28 Diamonds', price: 9200 },
+        { name: '36 Diamonds', price: 12500 },
+        { name: '56 Diamonds', price: 17900 },
+        { name: '86 Diamonds', price: 28400 },
+        { name: '172 Diamonds', price: 55900 }
+      ],
+      pubg: [
+        { name: '60 UC', price: 17600 },
+        { name: '325 UC', price: 91000 },
+        { name: '660 UC', price: 174600 },
+        { name: '1800 UC', price: 457900 },
+        { name: '3850 UC', price: 912000 },
+        { name: '8100 UC', price: 1746700 }
+      ]
+    };
+
+    function rupiah(value) {
+      return 'Rp' + value.toLocaleString('id-ID');
+    }
+
+function checkAccount() {
+  const playerId = document.getElementById('playerId').value.trim();
+  const zoneId = document.getElementById('zoneId').value.trim();
+  const result = document.getElementById('accountResult');
+const customerWhatsapp = document.getElementById('customerWhatsapp').value.trim();
+  
+  if (!playerId) {
+    result.textContent = 'Masukkan Player ID terlebih dahulu.';
+    return;
+  }
+  
+  if (!customerWhatsapp) {
+  alert('Masukkan nomor WhatsApp terlebih dahulu!');
+  return;
+  }
+
+if (!paymentMethod) {
+  alert('Pilih metode pembayaran terlebih dahulu!');
+  return;
+}
+  
+  if (
+    document.getElementById('zoneGroup').style.display !== 'none' &&
+    !zoneId
+  ) {
+    result.textContent = 'Masukkan Zone ID Mobile Legends.';
+    return;
+  }
+
+  result.textContent = 'Data ID sudah diisi. Pengecekan nama akun belum terhubung ke API.';
+}
+
+async function selectGame(game, button) {
+  document.querySelectorAll('.game').forEach(el => {
+    el.classList.remove('active');
+  });
+
+  button.classList.add('active');
+
+  document.getElementById('zoneGroup').style.display =
+    game === 'ml' ? 'block' : 'none';
+
+  const container = document.getElementById('products');
+  container.innerHTML = 'Memuat produk...';
+
+  const gameIds = {
+    ff: 1,
+    ml: 2,
+    pubg: 3
+  };
+
+  if (!supabaseClient) {
+    container.textContent = 'Koneksi Supabase belum tersedia.';
+    return;
+  }
+
+  const { data, error } = await supabaseClient
+    .from('products')
+    .select('id, name, amount, price')
+    .eq('game_id', gameIds[game])
+    .eq('is_active', true)
+    .order('sort_order', { ascending: true });
+if (error) {
+  console.error('SUPABASE ERROR:', error);
+  container.textContent = 'Error: ' + error.message;
+  return;
+}
+
+  container.innerHTML = '';
+
+  if (!data || data.length === 0) {
+    container.textContent = 'Produk belum tersedia.';
+    return;
+  }
+
+  data.forEach(product => {
+    const item = document.createElement('div');
+    item.className = 'product';
+
+    const info = document.createElement('div');
+    const name = document.createElement('strong');
+    name.textContent = product.name;
+
+    const price = document.createElement('span');
+    price.className = 'price';
+    price.textContent = rupiah(Number(product.price));
+
+    const choose = document.createElement('button');
+choose.textContent = 'Pilih';
+
+
+choose.onclick = async () => {
+  const playerId = document.getElementById('playerId').value.trim();
+  const zoneId = document.getElementById('zoneId').value.trim();
+  const customerWhatsapp = document.getElementById('customerWhatsapp').value.trim();
+  const paymentMethod = document.getElementById('paymentMethod').value;
+  const zoneGroup = document.getElementById('zoneGroup');
+
+  if (!playerId) {
+    alert('Masukkan Player ID terlebih dahulu!');
+    return;
+  }
+
+if (!customerWhatsapp) {
+  alert('Masukkan nomor WhatsApp terlebih dahulu!');
+  return;
+}
+
+  if (!paymentMethod) {
+  alert('Pilih metode pembayaran terlebih dahulu!');
+  return;
+  }
+  
+  if (zoneGroup.style.display !== 'none' && !zoneId) {
+    alert('Masukkan Zone ID terlebih dahulu!');
+    return;
+  }
+
+  const selectedGame = game;
+
+  const orderCode = 'BL' + Date.now();
+
+  const pesan =
+  'KONFIRMASI PESANAN\n\n' +
+  'Game: ' + selectedGame + '\n' +
+  'Produk: ' + product.name + '\n' +
+  'Player ID: ' + playerId + '\n' +
+  'WhatsApp: ' + customerWhatsapp + '\n' +
+  'Harga: ' + rupiah(Number(product.price)) +
+  '\n\nLanjutkan pesanan?';
+
+  if (!confirm(pesan)) return;
+
+  const { error } = await supabaseClient
+    .from('orders')
+    .insert([{
+      order_code: orderCode,
+      game_id: gameIds[selectedGame],
+      product_id: product.id,
+      player_id: playerId,
+      customer_whatsapp: customerWhatsapp,
+      zone_id: zoneId || null,
+      price_snapshot: product.price,
+      payment_method: paymentMethod,
+      payment_status: 'pending',
+      order_status: 'pending'
+    }])
+
+  if (error) {
+    console.error(error);
+    alert('Pesanan gagal: ' + error.message);
+    return;
+  }
+
+  const checkout = document.getElementById('checkout');
+const checkoutDetails = document.getElementById('checkoutDetails');
+
+checkoutDetails.textContent =
+  'Nomor Pesanan: ' + orderCode + '\n' +
+  'Game: ' + selectedGame.toUpperCase() + '\n' +
+  'Produk: ' + product.name + '\n' +
+  'Player ID: ' + playerId + '\n' +
+  (zoneId ? 'Zone ID: ' + zoneId + '\n' : '') +
+  'WhatsApp: ' + customerWhatsapp + '\n' +
+  'Total: ' + rupiah(Number(product.price)) + '\n' +
+  'Pembayaran: ' + paymentMethod.toUpperCase() + '\n' +
+  'Status: Menunggu Pembayaran';
+
+checkoutDetails.style.whiteSpace = 'pre-line';
+checkout.style.display = 'block';
+
+  };
+    
+    info.appendChild(name);
+    info.appendChild(document.createElement('br'));
+    info.appendChild(price);
+
+    item.appendChild(info);
+    item.appendChild(choose);
+
+    container.appendChild(item);
+  });
+}
+
+    selectGame('ff', document.querySelector('.game'));
+
+    async function trackOrder() {
+  const orderCode = document.getElementById('trackingOrderCode').value.trim();
+  const whatsapp = document.getElementById('trackingWhatsapp').value.trim();
+  const result = document.getElementById('trackingResult');
+
+  if (!orderCode || !whatsapp) {
+    result.textContent = 'Masukkan nomor pesanan dan WhatsApp!';
+    return;
+  }
+
+  result.textContent = 'Sedang mencari pesanan...';
+
+  const { data, error } = await supabaseClient.rpc('track_order', {
+    p_order_code: orderCode,
+    p_whatsapp: whatsapp
+  });
+
+  if (error) {
+    console.error(error);
+    result.textContent = 'Gagal mencari pesanan: ' + error.message;
+    return;
+  }
+
+  if (!data) {
+    result.textContent = 'Pesanan tidak ditemukan. Periksa kembali data kamu.';
+    return;
+  }
+
+  result.textContent =
+    'NOMOR PESANAN: ' + data.order_code + '\n' +
+    'TOTAL: ' + rupiah(Number(data.price)) + '\n' +
+    'PEMBAYARAN: ' + data.payment_status.toUpperCase() + '\n' +
+    'STATUS PESANAN: ' + data.order_status.toUpperCase();
+    }
+  </script>
+  <div id="trackingSection" style="background:#19172b;padding:18px;border:1px solid #393052;border-radius:12px;margin-top:20px;">
+
+  <h2 style="color:white;">Lacak Pesanan</h2>
+
+  <label>Nomor Pesanan</label>
+  <input
+    type="text"
+    id="trackingOrderCode"
+    placeholder="Contoh: BL123456789"
+    style="width:100%;padding:14px;margin:8px 0;background:#19172b;color:white;border:1px solid #393052;border-radius:8px;"
+  >
+
+  <label>Nomor WhatsApp</label>
+  <input
+    type="tel"
+    id="trackingWhatsapp"
+    placeholder="Masukkan nomor WhatsApp"
+    style="width:100%;padding:14px;margin:8px 0;background:#19172b;color:white;border:1px solid #393052;border-radius:8px;"
+  >
+
+  <button
+    type="button"
+    onclick="trackOrder()"
+    style="width:100%;padding:13px;background:#8b5cf6;color:white;border:0;border-radius:8px;margin-top:10px;"
+  >
+    Lacak Pesanan
+  </button>
+
+  <div id="trackingResult" style="color:white;margin-top:15px;"></div>
+
+  </div>
+</body>
+</html>
